@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Analytics</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="#6C63FF"/>
+          <path d="M8 22L14 10L18 18L21 14L24 22H8Z" fill="white" opacity="0.9"/>
+        </svg>
+        <span class="logo-text">Twing Analytics</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" data-view="table">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          Tabela de Dados
+        </button>
+        <button class="nav-item" data-view="crossanalysis">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l5 3"/></svg>
+          Cruzamento
+        </button>
+        <button class="nav-item" data-view="charts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Projecoes
+        </button>
+        <button class="nav-item" data-view="compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          Comparativo
+        </button>
+      </nav>
+
+      <div class="files-section">
+        <div class="files-header">
+          <span>Planilhas Carregadas</span>
+          <span class="files-count" id="filesCount">0</span>
+        </div>
+        <div class="files-list" id="filesList">
+          <div class="files-empty">Nenhum arquivo</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="upload-btn" id="uploadBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Importar Excel
+        </button>
+        <button class="clear-btn" id="clearBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Limpar Tudo
+        </button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple hidden />
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="active-file-selector" id="activeFileSelector" style="display:none">
+            <label>Arquivo ativo:</label>
+            <select id="activeFileSelect"></select>
+          </div>
+          <div class="sheet-selector" id="sheetSelector" style="display:none">
+            <label>Aba:</label>
+            <select id="sheetSelect"></select>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-area">
+
+        <!-- DASHBOARD -->
+        <div id="view-dashboard" class="view active">
+          <div id="emptyState" class="empty-state">
+            <div class="empty-icon">
+              <svg viewBox="0 0 80 80" fill="none">
+                <circle cx="40" cy="40" r="36" fill="#F0EEFF"/>
+                <path d="M26 52V32l14-10 14 10v20H26z" fill="#6C63FF" opacity="0.15"/>
+                <path d="M26 52V32l14-10 14 10v20" stroke="#6C63FF" stroke-width="2" fill="none"/>
+                <path d="M34 52v-10h12v10" stroke="#6C63FF" stroke-width="2"/>
+                <rect x="36" y="20" width="4" height="4" rx="1" fill="#6C63FF" opacity="0.5"/>
+              </svg>
+            </div>
+            <h2>Nenhuma planilha carregada</h2>
+            <p>Importe um ou mais arquivos Excel (.xlsx, .xls) ou CSV para visualizar o dashboard, cruzamentos e comparativos.</p>
+            <button class="empty-upload-btn" id="emptyUploadBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              Importar Planilha(s)
+            </button>
+          </div>
+          <div id="dashboardContent" style="display:none">
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="dashboard-grid">
+              <div class="chart-card span-2">
+                <div class="card-header">
+                  <h3>Distribuicao por Coluna</h3>
+                  <div class="card-actions">
+                    <select id="overviewColSelect" class="mini-select"></select>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="overviewChart"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="card-header"><h3>Composicao por Categoria</h3></div>
+                <div class="chart-container"><canvas id="pieChart"></canvas></div>
+              </div>
+              <div class="chart-card span-2">
+                <div class="card-header">
+                  <h3>Projecao de Tendencia</h3>
+                  <div class="card-actions">
+                    <select id="trendColSelect" class="mini-select"></select>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="trendChart"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <div class="card-header"><h3>Correlacao entre Colunas</h3></div>
+                <div class="chart-container"><canvas id="scatterChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELA -->
+        <div id="view-table" class="view">
+          <div class="view-header">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="searchInput" placeholder="Buscar dados..." />
+            </div>
+            <div class="table-controls">
+              <span id="rowCount" class="row-count"></span>
+              <button class="btn-outline" id="exportBtn">Exportar CSV</button>
+            </div>
+          </div>
+          <div class="table-wrapper" id="tableWrapper">
+            <div class="no-data-msg">Importe uma planilha para visualizar os dados.</div>
+          </div>
+          <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- CRUZAMENTO -->
+        <div id="view-crossanalysis" class="view">
+          <div class="cross-controls card">
+            <h3>Configurar Cruzamento</h3>
+            <div class="cross-form">
+              <div class="form-group">
+                <label>Linha (Eixo Y)</label>
+                <select id="crossRow" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Coluna (Eixo X)</label>
+                <select id="crossCol" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Valor (Agregacao)</label>
+                <select id="crossVal" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Funcao</label>
+                <select id="crossFunc" class="form-select">
+                  <option value="count">Contagem</option>
+                  <option value="sum">Soma</option>
+                  <option value="avg">Media</option>
+                  <option value="max">Maximo</option>
+                  <option value="min">Minimo</option>
+                </select>
+              </div>
+              <button class="btn-primary" id="runCross">Gerar Cruzamento</button>
+            </div>
+          </div>
+          <div id="crossResult" class="cross-result"></div>
+        </div>
+
+        <!-- PROJECOES -->
+        <div id="view-charts" class="view">
+          <div class="charts-controls card">
+            <h3>Configurar Projecao</h3>
+            <div class="cross-form">
+              <div class="form-group">
+                <label>Coluna de Referencia (X)</label>
+                <select id="projX" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Coluna de Valores (Y)</label>
+                <select id="projY" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Tipo de Grafico</label>
+                <select id="projType" class="form-select">
+                  <option value="line">Linha</option>
+                  <option value="bar">Barras</option>
+                  <option value="area">Area</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Projetar Periodos</label>
+                <input type="number" id="projPeriods" class="form-select" value="3" min="1" max="12" />
+              </div>
+              <button class="btn-primary" id="runProj">Gerar Projecao</button>
+            </div>
+          </div>
+          <div class="charts-grid" id="chartsGrid">
+            <div class="no-data-msg">Configure e gere uma projecao acima.</div>
+          </div>
+        </div>
+
+        <!-- COMPARATIVO -->
+        <div id="view-compare" class="view">
+          <div class="card">
+            <h3>Configurar Comparativo</h3>
+            <div class="cross-form">
+              <div class="form-group" style="grid-column: span 2">
+                <label>Selecionar Arquivos para Comparar</label>
+                <div class="compare-file-checklist" id="compareFileList">
+                  <div class="no-data-msg" style="padding:16px">Nenhum arquivo carregado.</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Coluna de Referencia (X)</label>
+                <select id="cmpX" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Coluna de Valores (Y)</label>
+                <select id="cmpY" class="form-select"></select>
+              </div>
+              <div class="form-group">
+                <label>Tipo de Grafico</label>
+                <select id="cmpType" class="form-select">
+                  <option value="bar">Barras Agrupadas</option>
+                  <option value="line">Linhas</option>
+                  <option value="radar">Radar</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Funcao de Agregacao</label>
+                <select id="cmpFunc" class="form-select">
+                  <option value="sum">Soma</option>
+                  <option value="avg">Media</option>
+                  <option value="count">Contagem</option>
+                  <option value="max">Maximo</option>
+                  <option value="min">Minimo</option>
+                </select>
+              </div>
+              <button class="btn-primary" id="runCompare">Gerar Comparativo</button>
+            </div>
+          </div>
+          <div id="compareResult"></div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
